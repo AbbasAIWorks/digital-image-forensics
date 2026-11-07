@@ -8,6 +8,21 @@ investigation report that separates **verified findings**, **observations** and 
 > computer; no image is uploaded anywhere. Results are indicators for human review, **not proof** of
 > manipulation or authenticity. This is a learning project, not a certified forensic product.
 
+## Why this is a cybersecurity project
+
+This is a **digital forensics / DFIR (Digital Forensics and Incident Response)** project. It practises skills used in
+security investigations:
+
+* **Evidence integrity:** hash before analysis, re-hash after, read-only handling, documented limits of chain of custody.
+* **Metadata and privacy risk:** shows how much a single photo can leak (device model, timestamps, GPS) - a core OSINT
+  and privacy-awareness topic - and why reports withhold GPS by default.
+* **Anti-forensics awareness:** metadata stripping, edited or forged timestamps, appended hidden data after JPEG/PNG end
+  markers, and file-extension spoofing are all examined (with false-positive warnings).
+* **File-format analysis:** JPEG segments, EXIF/TIFF structure and PNG chunk CRCs, the same skills used in malware and
+  file-carving work.
+* **Secure coding:** input validation, size limits, filename sanitising, decompression caps, output escaping, no network access.
+* **Professional reporting:** separating verified facts, observations and assumptions, like a real investigation report.
+
 ## Features
 
 | Area | What it does |
@@ -21,8 +36,11 @@ investigation report that separates **verified findings**, **observations** and 
 | Advanced | Error Level Analysis (with limitations), perceptual hashes (aHash/dHash/pHash), two-image metadata diff |
 | Report | Downloadable PDF; GPS withheld by default; metadata is XML-escaped |
 
-## Install and run (Windows 11, PowerShell)
+## Install and run
 
+Requires **Python 3.11 or 3.12** (recommended) and Git (only needed for GitHub). Always run commands from the project folder.
+
+### Windows 11 (PowerShell)
 ```powershell
 cd digital-image-forensics
 python -m venv venv
@@ -31,17 +49,45 @@ python -m pip install --upgrade pip
 pip install -r requirements.txt
 streamlit run app.py
 ```
-The browser opens at `http://localhost:8501`. Python 3.11 or 3.12 is recommended.
+
+### Linux (Ubuntu / Debian / Kali)
+```bash
+sudo apt update
+sudo apt install -y python3 python3-venv python3-pip git
+cd digital-image-forensics
+python3 -m venv venv
+source venv/bin/activate
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+streamlit run app.py
+```
+Other distributions: install Python 3, `venv` and `pip` with your package manager (`dnf`, `pacman`, ...).
+
+### macOS (Terminal)
+```bash
+# install Python 3 and Git first if needed, e.g. with Homebrew: brew install python git
+cd digital-image-forensics
+python3 -m venv venv
+source venv/bin/activate
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+streamlit run app.py
+```
+
+The browser opens at `http://localhost:8501` (press `Ctrl+C` in the terminal to stop). Next time, only activate the
+virtual environment again and run `streamlit run app.py`.
 
 Try it with the bundled synthetic samples: `samples/sample_with_gps.jpg`, `sample_edited.jpg`,
 `sample_no_metadata.png`, `sample_resized_copy.jpg` (regenerate with `python samples/make_samples.py`).
 
 ## Run the tests
 
-```powershell
-python -m unittest discover -s tests -t . -v      # no extra install needed
-# optional: pip install -r requirements-dev.txt ; pytest
+With the virtual environment active (works the same on Windows, Linux and macOS):
 ```
+python -m unittest discover -s tests -t . -v
+```
+Optional: `pip install -r requirements-dev.txt` and then `pytest`.
+
 See `docs/TESTING.md` for exactly what has and has not been verified.
 
 ## Project structure
@@ -98,6 +144,9 @@ and link them here with `![Dashboard](docs/screenshots/dashboard.png)`.
 | `streamlit` not recognised | Activate the venv first; or `python -m streamlit run app.py` |
 | `ModuleNotFoundError: modules` | Run commands from the project root folder |
 | pip fails to build a package | Use Python 3.11/3.12 (very new Python versions may lack wheels) |
+| Linux: `No module named venv` / `ensurepip` | `sudo apt install python3-venv python3-pip` |
+| macOS/Linux: `python: command not found` | Use `python3` outside the venv; inside the active venv `python` works |
+| macOS/Linux: `Permission denied` on activate | Use `source venv/bin/activate` (do not run it as `./activate`) |
 | Port 8501 busy | `streamlit run app.py --server.port 8502` |
 | "Could not be fully decoded" | The file is damaged/truncated/not an image; other pages still show what was readable |
 | Reports/ PDFs not in Git | Intentional: `.gitignore` excludes them because they may contain sensitive metadata |
