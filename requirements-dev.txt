@@ -1,0 +1,2 @@
+-r requirements.txt
+pytest>=8.0   # optional: the tests also run with plain `python -m unittest`

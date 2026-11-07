@@ -1,0 +1,10 @@
+venv/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.vscode/
+# generated reports may contain sensitive metadata - do not publish them by accident
+reports/*.pdf
+# keep the folder itself
+!reports/.gitkeep
